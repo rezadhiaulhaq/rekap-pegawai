@@ -1,11 +1,15 @@
 <template>
   <div class="register-page">
     <div class="register-container">
+      <!-- Header -->
       <header class="register-header">
         <h1>🧾 Registrasi Akun Karyawan</h1>
-        <p>Gunakan halaman ini untuk menambahkan akun baru ke sistem absensi Kemenag Kabupaten Karo.</p>
+        <p>
+          Gunakan halaman ini untuk menambahkan akun baru ke sistem absensi Kemenag Kabupaten Karo.
+        </p>
       </header>
 
+      <!-- Form Registrasi -->
       <form class="register-form" @submit.prevent="handleRegister">
         <div class="form-group">
           <label for="nama">Nama Lengkap</label>
@@ -45,6 +49,7 @@
           <select id="jabatan" v-model="form.jabatan" required>
             <option disabled value="">Pilih jabatan</option>
             <option>Staff</option>
+            <option>Guru PAI</option>
             <option>Penyuluh</option>
             <option>Kasubag</option>
             <option>Kepala Seksi</option>
@@ -63,20 +68,20 @@
           />
         </div>
 
+        <!-- Tombol -->
         <div class="button-group">
-          <button type="submit" class="btn-register">
-            <span>✨ Daftarkan Akun</span>
-          </button>
-          <button type="reset" class="btn-reset">🔄 Reset</button>
+          <button type="submit" class="btn-register">✨ Daftarkan Akun</button>
+          <button type="button" class="btn-reset" @click="resetForm">🔄 Reset</button>
         </div>
       </form>
 
-      <!-- Tabel Data Akun -->
+      <!-- Daftar Akun -->
       <div class="account-list" v-if="users.length">
         <h3>📋 Daftar Akun Terdaftar</h3>
         <table>
           <thead>
             <tr>
+              <th>#</th>
               <th>Nama</th>
               <th>Username</th>
               <th>Jabatan</th>
@@ -85,10 +90,11 @@
           </thead>
           <tbody>
             <tr v-for="(user, i) in users" :key="i">
-              <td>{{ user.nama }}</td>
+              <td>{{ i + 1 }}</td>
+              <td>{{ user.fullName }}</td>
               <td>{{ user.username }}</td>
-              <td>{{ user.jabatan }}</td>
-              <td>{{ user.unitKerja }}</td>
+              <td>{{ user.position }}</td>
+              <td>{{ user.workUnit }}</td>
             </tr>
           </tbody>
         </table>
@@ -98,70 +104,130 @@
 </template>
 
 <script>
+import axios from 'axios'
+import Swal from 'sweetalert2'
+
 export default {
-  name: "AdminRegisterPage",
+  name: 'AdminRegisterPage',
   data() {
     return {
       form: {
-        nama: "",
-        username: "",
-        password: "",
-        jabatan: "",
-        unitKerja: "",
+        nama: '',
+        username: '',
+        password: '',
+        jabatan: '',
+        unitKerja: ''
       },
-      users: [],
-    };
+      users: []
+    }
   },
   methods: {
-    handleRegister() {
+    async handleRegister() {
       if (!this.form.nama || !this.form.username || !this.form.password) {
-        alert("⚠️ Semua field wajib diisi!");
-        return;
+        Swal.fire({
+          icon: 'warning',
+          title: 'Lengkapi Data!',
+          text: 'Semua field wajib diisi sebelum mendaftar.',
+          confirmButtonColor: '#6dc36d'
+        })
+        return
       }
 
-      this.users.push({ ...this.form });
-      alert(`✅ Akun ${this.form.nama} berhasil didaftarkan!`);
-      this.resetForm();
+      try {
+        const payload = {
+          fullName: this.form.nama,
+          username: this.form.username,
+          password: this.form.password,
+          position: this.form.jabatan,
+          workUnit: this.form.unitKerja
+        }
+
+        const res = await axios.post(
+          'https://worthy-healing-production.up.railway.app/employee/register',
+          payload
+        )
+        console.log(res.data)
+        if (res.data && res.data.employee) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: `Akun ${this.form.nama} berhasil didaftarkan.`,
+            confirmButtonColor: '#3d8b40'
+          })
+          this.getAllUsers()
+          this.resetForm()
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Gagal!',
+            text: res.data.message || 'Terjadi kesalahan saat registrasi.',
+            confirmButtonColor: '#d33'
+          })
+        }
+      } catch (err) {
+        console.error(err)
+        Swal.fire({
+          icon: 'error',
+          title: 'Koneksi Gagal',
+          text: 'Tidak dapat menghubungi server.',
+          confirmButtonColor: '#d33'
+        })
+      }
     },
+
+    async getAllUsers() {
+      try {
+        const res = await axios.get('http://localhost:3003/employees')
+        this.users = res.data.data || []
+      } catch (err) {
+        console.error('Gagal memuat daftar akun:', err)
+      }
+    },
+
     resetForm() {
       this.form = {
-        nama: "",
-        username: "",
-        password: "",
-        jabatan: "",
-        unitKerja: "",
-      };
-    },
+        nama: '',
+        username: '',
+        password: '',
+        jabatan: '',
+        unitKerja: ''
+      }
+    }
   },
-};
+  mounted() {
+    this.getAllUsers()
+  }
+}
 </script>
 
 <style scoped>
 :root {
-  --moss-green-light: #a8e6a3;
-  --moss-green-medium: #6abf69;
-  --moss-green-dark: #3c8d40;
-  --moss-green-deep: #1e5f27;
+  --green-light: #c7efc2;
+  --green-main: #6dc36d;
+  --green-dark: #3d8b40;
+  --green-deep: #265e29;
   --white: #ffffff;
-  --gray-light: #f7f7f7;
+  --gray-bg: #f8f9fa;
+  --gray-border: #ddd;
 }
 
 .register-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, var(--moss-green-light), var(--moss-green-medium));
+  background: linear-gradient(135deg, var(--green-light), var(--green-main));
   display: flex;
   justify-content: center;
   align-items: flex-start;
   padding: 60px 0;
-  font-family: "Poppins", sans-serif;
+  font-family: 'Poppins', sans-serif;
 }
 
 .register-container {
-  width: 650px;
-  background: rgba(255, 255, 255, 0.97);
+  width: 680px;
+  background: var(--white);
   border-radius: 20px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   padding: 40px 50px;
+  animation: fadeIn 0.6s ease-in-out;
 }
 
 .register-header {
@@ -170,12 +236,13 @@ export default {
 }
 
 .register-header h1 {
-  color: var(--moss-green-dark);
+  color: var(--green-dark);
+  font-size: 1.8rem;
   margin-bottom: 10px;
 }
 
 .register-header p {
-  color: #333;
+  color: #444;
   font-size: 0.95rem;
 }
 
@@ -187,23 +254,24 @@ label {
   display: block;
   margin-bottom: 6px;
   font-weight: 600;
-  color: var(--moss-green-dark);
+  color: var(--green-dark);
 }
 
 input,
 select {
   width: 100%;
-  padding: 10px 14px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--gray-border);
   outline: none;
-  transition: 0.2s;
+  transition: 0.25s;
+  font-size: 0.95rem;
 }
 
 input:focus,
 select:focus {
-  border-color: var(--moss-green-medium);
-  box-shadow: 0 0 4px rgba(106, 191, 105, 0.5);
+  border-color: var(--green-main);
+  box-shadow: 0 0 6px rgba(109, 195, 109, 0.4);
 }
 
 .button-group {
@@ -212,75 +280,61 @@ select:focus {
   margin-top: 25px;
 }
 
-/* ✨ Tombol Daftar yang Stylish */
+/* ✨ Tombol Register */
 .btn-register {
-  position: relative;
-  background: linear-gradient(90deg, var(--moss-green-dark), var(--moss-green-medium));
-  /* color: white; */
+  background: linear-gradient(90deg, var(--green-deep), var(--green-main));
+  /* color: #fff; */
   padding: 14px 40px;
-  border-radius: 12px;
-  font-size: 1rem;
+  border-radius: 14px;
+  font-size: 1.05rem;
   font-weight: 600;
   border: none;
   cursor: pointer;
-  overflow: hidden;
-  box-shadow: 0 6px 12px rgba(60, 141, 64, 0.4);
+  box-shadow: 0 6px 14px rgba(61, 139, 64, 0.3);
   transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .btn-register:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 20px rgba(60, 141, 64, 0.5);
-  background: linear-gradient(90deg, var(--moss-green-medium), var(--moss-green-dark));
-}
-
-.btn-register::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: rgba(255, 255, 255, 0.3);
-  transform: skewX(-20deg);
-  transition: 0.4s;
-}
-
-.btn-register:hover::before {
-  left: 120%;
+  box-shadow: 0 10px 20px rgba(61, 139, 64, 0.45);
+  background: linear-gradient(90deg, var(--green-main), var(--green-dark));
 }
 
 .btn-reset {
-  background: #ddd;
+  background: #eee;
   color: #333;
   border: none;
   border-radius: 10px;
-  padding: 12px 28px;
+  padding: 12px 30px;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: 0.3s ease;
 }
 
 .btn-reset:hover {
-  background: #ccc;
+  background: #ddd;
   transform: scale(1.05);
 }
 
-/* Tabel akun */
+/* Tabel Akun */
 .account-list {
   margin-top: 40px;
+  animation: slideUp 0.6s ease-in-out;
 }
 
 .account-list h3 {
-  color: var(--moss-green-dark);
+  color: var(--green-dark);
   margin-bottom: 12px;
+  font-size: 1.2rem;
 }
 
 .account-list table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--gray-light);
+  background: var(--gray-bg);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -288,12 +342,40 @@ select:focus {
 .account-list th,
 .account-list td {
   padding: 10px 14px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--gray-border);
+  text-align: left;
 }
 
 .account-list th {
-  background: var(--moss-green-medium);
+  background: var(--green-main);
   color: white;
-  text-align: left;
+  font-weight: 600;
+}
+
+.account-list tr:hover {
+  background-color: rgba(109, 195, 109, 0.1);
+}
+
+/* Animasi */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>

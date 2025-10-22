@@ -29,7 +29,10 @@
           />
         </div>
 
-        <button type="submit" class="btn-login">Masuk</button>
+        <!-- Tombol login -->
+        <button type="submit" class="btn-login" :disabled="loading">
+          {{ loading ? 'Memproses...' : 'Masuk' }}
+        </button>
 
         <p v-if="error" class="error-message">{{ error }}</p>
       </form>
@@ -42,39 +45,60 @@
 </template>
 
 <script>
+import axios from 'axios'
+
 export default {
-  name: "LoginPage",
+  name: 'LoginPage',
   data() {
     return {
-      username: "",
-      password: "",
-      error: "",
-    };
+      username: '',
+      password: '',
+      error: '',
+      loading: false
+    }
   },
   methods: {
-    handleLogin() {
+    async handleLogin() {
+      this.error = ''
       if (!this.username || !this.password) {
-        this.error = "Username dan password wajib diisi.";
-        return;
+        this.error = 'Username dan password wajib diisi.'
+        return
       }
 
-      if (this.username === "admin" && this.password === "karo123") {
-        alert("Login berhasil!");
-        this.$router.push("/dashboard");
-      } else {
-        this.error = "Username atau password salah.";
+      this.loading = true
+      try {
+        const res = await axios.post('https://worthy-healing-production.up.railway.app/employee/login', {
+          username: this.username,
+          password: this.password
+        })
+
+        // Simpan token (jika API mengembalikan)
+        if (res.data && res.data.token) {
+          localStorage.setItem('token', res.data.token)
+          localStorage.setItem('id', res.data.UserId)
+          localStorage.setItem('nama', res.data.nama)
+          localStorage.setItem('nik', res.data.nik)
+          localStorage.setItem('jabatan', res.data.jabatan)
+        }
+
+        alert('Login berhasil!')
+        this.$router.push('/kemenag/absen-karyawan')
+      } catch (err) {
+        console.error(err)
+        this.error = err.response?.data?.message || 'Username atau password salah.'
+      } finally {
+        this.loading = false
       }
-    },
-  },
-};
+    }
+  }
+}
 </script>
 
 <style scoped>
 :root {
-  --moss-green-light: #9ccf98; /* 🌿 hijau lumut terang */
+  --moss-green-light: #9ccf98;
   --moss-green-medium: #6ca96c;
   --moss-green-dark: #3e7b47;
-  --gold: #d4af37;
   --white: #ffffff;
 }
 
@@ -83,20 +107,17 @@ export default {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-
-  /* 🌿 background full-page hijau lumut terang */
   background: linear-gradient(
     135deg,
     var(--moss-green-light) 0%,
     var(--moss-green-medium) 40%,
     var(--moss-green-dark) 100%
   );
-
   font-family: "Poppins", sans-serif;
 }
 
 .login-card {
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(76, 247, 67, 0.95);
   border-radius: 18px;
   padding: 40px 50px;
   width: 380px;
@@ -150,7 +171,7 @@ label {
 input {
   width: 100%;
   padding: 10px 12px;
-  border: 2px solid #c8dec9;
+  border: 2px solid #2521ed;
   border-radius: 10px;
   outline: none;
   transition: 0.3s;
@@ -164,7 +185,7 @@ input:focus {
 
 .btn-login {
   background: var(--moss-green-dark);
-  color: white;
+  color: rgb(16, 68, 199);
   border: none;
   padding: 12px;
   border-radius: 12px;
@@ -177,6 +198,11 @@ input:focus {
 .btn-login:hover {
   background: var(--moss-green-medium);
   transform: scale(1.03);
+}
+
+.btn-login:disabled {
+  background: #a5c9a4;
+  cursor: not-allowed;
 }
 
 .error-message {

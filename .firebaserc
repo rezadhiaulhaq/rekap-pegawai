@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "rezadulhaq"
-  }
+    "default": "rezadulhaq",
+    "absens": "absens-31504"
+  },
+  "targets": {},
+  "etags": {}
 }

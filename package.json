@@ -13,11 +13,13 @@
   },
   "dependencies": {
     "@develoka/angka-terbilang-js": "^1.4.2",
+    "axios": "^1.12.2",
     "exceljs": "^4.4.0",
     "html2pdf.js": "^0.10.3",
     "jspdf": "^2.5.2",
     "jspdf-autotable": "^5.0.2",
     "pinia": "^2.1.7",
+    "sweetalert2": "^11.26.3",
     "vue": "^3.4.21",
     "vue-router": "^4.3.0",
     "xlsx": "^0.18.5"

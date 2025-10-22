@@ -2,50 +2,79 @@ import { createRouter, createWebHistory } from 'vue-router'
 import LoginView from '@/views/LoginView.vue'
 import AbsenView from '@/views/AbsenView.vue'
 import RegistView from '@/views/RegistView.vue'
-import ListKaryawan from '@/views/ListKaryawan.vue'
-import KaryawanDetailView from '@/views/KaryawanDetailView.vue'
 import AbsenManualView from '@/views/AbsenManualView.vue'
 import RekapKehadiran from '@/views/RekapKehadiran.vue'
+import AdminView from '../views/AdminView.vue'
+import ListPegawai from '../views/ListPegawai.vue'
+import PegawaiDetailView from '../views/PegawaiDetailView.vue'
+import ListPegawaiKemenag from '../views/ListPegawaiKemenag.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/kemenag/login',
+      path: '/',
       name: 'login',
       component: LoginView
     },
     {
-      path: '/kemenag/absen',
-      name: 'absen',
-      component: AbsenView
-    },
-    {
       path: '/kemenag/absen-karyawan',
       name: 'absen-karyawan',
-      component: AbsenManualView
+      component: AbsenManualView,
+      meta: { requiresAuth: true }
     },
     {
-      path: '/kemenag/rekap-absen-karyawan',
-      name: 'rekap-kehadiran',
-      component: RekapKehadiran
+      path: '/admin',
+      name: 'adminview',
+      component: AdminView,
+      meta: { requiresAuth: false }
     },
     {
-      path: '/kemenag/admin-regist',
+      path: '/admin/admin-regist',
       name: 'admin',
-      component: RegistView
+      component: RegistView,
+      meta: { requiresAuth: false }
     },
     {
-      path: '/kemenag/karyawan',
+      path: '/admin/list-pegawai',
+      name: 'admin-listKaryawan',
+      component: ListPegawaiKemenag,
+      meta: { requiresAuth: false }
+    },
+    {
+      path: '/admin/rekap-kehadiran',
+      name: 'admin-rekapKehadiran',
+      component: RekapKehadiran,
+      meta: { requiresAuth: false }
+    },
+    {
+      path: '/admin/karyawan',
       name: 'karyawan',
-      component: ListKaryawan
+      component: ListPegawai,
+      meta: { requiresAuth: false }
     },
     {
-      path: '/kemenag/detail-karyawan',
+      path: '/admin/detail-karyawan',
       name: 'detail-karyawan',
-      component: KaryawanDetailView
+      component: PegawaiDetailView,
+      meta: { requiresAuth: false }
     }
   ]
+})
+
+// Middleware — dijalankan sebelum berpindah halaman
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token') // ambil token dari localStorage
+
+  if (to.meta.requiresAuth && !token) {
+    // jika halaman butuh auth tapi token kosong → arahkan ke login
+    next({ name: 'login' })
+  } else if (to.name === 'login' && token) {
+    // jika sudah login tapi masih ke halaman login → arahkan ke absen-karyawan
+    next({ name: 'absen-karyawan' })
+  } else {
+    next()
+  }
 })
 
 export default router

@@ -9,7 +9,7 @@
         <h1>Detail Karyawan</h1>
         <div class="karyawan-info">
           <div><strong>Nama:</strong> {{ karyawan.nama }}</div>
-          <div><strong>Username:</strong> {{ karyawan.username }}</div>
+          <div><strong>NIP:</strong> {{ karyawan.username }}</div>
           <div><strong>Jabatan:</strong> {{ karyawan.jabatan }}</div>
           <div><strong>Unit Kerja:</strong> {{ karyawan.unitKerja }}</div>
         </div>
@@ -75,59 +75,59 @@
 </template>
 
 <script>
-import * as XLSX from "xlsx";
+import * as XLSX from 'xlsx'
 
 export default {
-  name: "KaryawanDetailPage",
+  name: 'PegawaiDetailPage',
   data() {
     return {
-      filterStart: "",
-      filterEnd: "",
+      filterStart: '',
+      filterEnd: '',
       karyawan: {
-        nama: "Ahmad Fadli",
-        username: "fadli123",
-        jabatan: "Staff",
-        unitKerja: "Seksi Bimas Islam",
+        nama: 'Ahmad Fadli',
+        username: 'fadli123',
+        jabatan: 'Staff',
+        unitKerja: 'Seksi Bimas Islam'
       },
       absensiList: [
-        { tanggal: "2025-10-01", jamMasuk: "07:58", jamKeluar: "16:03", status: "Hadir" },
-        { tanggal: "2025-10-02", jamMasuk: "08:15", jamKeluar: "16:02", status: "Hadir" },
-        { tanggal: "2025-10-03", jamMasuk: null, jamKeluar: null, status: "Izin" },
-        { tanggal: "2025-10-04", jamMasuk: null, jamKeluar: null, status: "Sakit" },
-        { tanggal: "2025-10-05", jamMasuk: "08:03", jamKeluar: "15:59", status: "Hadir" },
-        { tanggal: "2025-10-06", jamMasuk: null, jamKeluar: null, status: "Alpha" },
+        { tanggal: '2025-10-01', jamMasuk: '07:58', jamKeluar: '16:03', status: 'Hadir' },
+        { tanggal: '2025-10-02', jamMasuk: '08:15', jamKeluar: '16:02', status: 'Hadir' },
+        { tanggal: '2025-10-03', jamMasuk: null, jamKeluar: null, status: 'Izin' },
+        { tanggal: '2025-10-04', jamMasuk: null, jamKeluar: null, status: 'Sakit' },
+        { tanggal: '2025-10-05', jamMasuk: '08:03', jamKeluar: '15:59', status: 'Hadir' },
+        { tanggal: '2025-10-06', jamMasuk: null, jamKeluar: null, status: 'Alpha' }
       ],
-      filteredAbsensi: [],
-    };
+      filteredAbsensi: []
+    }
   },
   mounted() {
-    this.filteredAbsensi = this.absensiList;
+    this.filteredAbsensi = this.absensiList
   },
   methods: {
     goBack() {
-      window.history.back();
+      window.history.back()
     },
     applyFilter() {
       if (!this.filterStart || !this.filterEnd) {
-        alert("Silakan pilih tanggal mulai dan tanggal akhir!");
-        return;
+        alert('Silakan pilih tanggal mulai dan tanggal akhir!')
+        return
       }
-      const start = new Date(this.filterStart);
-      const end = new Date(this.filterEnd);
+      const start = new Date(this.filterStart)
+      const end = new Date(this.filterEnd)
       this.filteredAbsensi = this.absensiList.filter((a) => {
-        const t = new Date(a.tanggal);
-        return t >= start && t <= end;
-      });
+        const t = new Date(a.tanggal)
+        return t >= start && t <= end
+      })
     },
     exportToExcel() {
-      const data = this.filteredAbsensi.length ? this.filteredAbsensi : this.absensiList;
-      const worksheet = XLSX.utils.json_to_sheet(data);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Absensi");
-      XLSX.writeFile(workbook, `Absensi_${this.karyawan.username}.xlsx`);
-    },
-  },
-};
+      const data = this.filteredAbsensi.length ? this.filteredAbsensi : this.absensiList
+      const worksheet = XLSX.utils.json_to_sheet(data)
+      const workbook = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Absensi')
+      XLSX.writeFile(workbook, `Absensi_${this.karyawan.username}.xlsx`)
+    }
+  }
+}
 </script>
 
 <style scoped>
@@ -148,7 +148,7 @@ export default {
   justify-content: center;
   align-items: flex-start;
   padding: 60px 0;
-  font-family: "Poppins", sans-serif;
+  font-family: 'Poppins', sans-serif;
 }
 
 .content-container {
